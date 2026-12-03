@@ -17,7 +17,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "cf:dev": "npx wrangler pages dev dist --d1=DB --local",
+    "cf:dev": "npx wrangler pages dev dist --port 8788",
     "cf:migrate:local": "npx wrangler d1 migrations apply dimensionx-analytics --local",
     "cf:migrate:remote": "npx wrangler d1 migrations apply dimensionx-analytics --remote",
     "admin:hash": "node scripts/hash-admin-password.mjs"
