@@ -110,7 +110,7 @@ export const LandingPage: React.FC = () => {
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-600 dark:text-cyan-300">
             <Smartphone className="h-3.5 w-3.5" />
-            Reality. Measured. — WebXR & Computer Vision
+            Reality. Measured. — Public Beta (WebXR &amp; Computer Vision)
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-tight">
