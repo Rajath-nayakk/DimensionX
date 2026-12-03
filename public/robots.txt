@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://dimensionx.pages.dev/sitemap.xml
+Sitemap: https://dimensionx-2uu.pages.dev/sitemap.xml

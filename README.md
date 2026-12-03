@@ -2,8 +2,19 @@
 
 An open-source, privacy-first, browser-based augmented reality measurement and spatial intelligence platform powered by WebXR and local computer vision.
 
+- **Live Website (Public Beta)**: https://dimensionx-2uu.pages.dev
+- **Repository**: https://github.com/Rajath-nayakk/DimensionX
+- **Private Admin Analytics**: `https://dimensionx-2uu.pages.dev/admin` (server-authenticated)
+
 > **Measure anything. Anywhere. For everyone.**
 > Completely free, no mandatory registration, no ads, no paid AI APIs.
+
+---
+
+## Screenshots (Live Production)
+
+![DimensionX Landing Page](docs/screenshots/landing-desktop.png)
+![DimensionX Guided Room Planner](docs/screenshots/room-planner.png)
 
 ---
 
@@ -96,9 +107,16 @@ npm run cf:dev
 
 ---
 
+## Google Search Console Readiness
+
+- `robots.txt` is live at `https://dimensionx-2uu.pages.dev/robots.txt` (disallowing `/admin` and `/api/`).
+- `sitemap.xml` is live at `https://dimensionx-2uu.pages.dev/sitemap.xml`.
+- Canonical URL and Open Graph tags point to `https://dimensionx-2uu.pages.dev/`.
+- To verify ownership in Google Search Console, add a `<meta name="google-site-verification" content="..." />` tag to `index.html` using the HTML tag verification method.
+
 ## Disclaimer
 
-DimensionX is intended for general everyday measurement assistance and planning. It is **not** a certified surveying, structural engineering, architectural, or medical measurement instrument. Always verify precision-sensitive dimensions independently.
+DimensionX (Public Beta) is intended for general everyday measurement assistance and planning. It is **not** a certified surveying, structural engineering, architectural, or medical measurement instrument. Always verify precision-sensitive dimensions independently. Physical Android ARCore accuracy validation across Chrome, Brave, and Samsung Internet is pending real-device testing.
 
 ## License
 

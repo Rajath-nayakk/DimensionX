@@ -5,5 +5,5 @@ pages_build_output_dir = "dist"
 [[d1_databases]]
 binding = "DB"
 database_name = "dimensionx-analytics"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "1ea41b6a-5207-46a3-8a8f-195b2e415c39"
 migrations_dir = "migrations"

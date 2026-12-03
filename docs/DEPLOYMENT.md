@@ -1,6 +1,13 @@
 # Deployment & Operations Guide (Cloudflare Pages + D1 Free Tier)
 
-## Initial Production Setup
+## Live Production Deployment
+
+- **Pages Project Name**: `dimensionx`
+- **Public Production URL**: `https://dimensionx-2uu.pages.dev`
+- **D1 Database**: `dimensionx-analytics` (`1ea41b6a-5207-46a3-8a8f-195b2e415c39`, region `APAC`)
+- **Cloudflare Account ID**: `e91f5b7c775ee6d2232aa725930f0282`
+
+## Initial Production Setup / Reference Commands
 
 ```bash
 npx wrangler login
