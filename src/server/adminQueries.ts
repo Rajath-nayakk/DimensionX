@@ -4,7 +4,7 @@ import type {
   DistributionItem,
   TimeSeriesPoint,
 } from '../types/analytics';
-import { getAdminTokenFromRequest, sha256Hex } from './security';
+import { getAdminTokenFromRequest, hashSessionToken } from './security';
 import { resolveIstDateRange, toIstDateString } from './timeIst';
 import type { DateRangePreset } from '../types/analytics';
 
@@ -21,7 +21,7 @@ export async function verifyAdminRequest(
 ): Promise<{ authorized: boolean }> {
   const token = getAdminTokenFromRequest(request);
   if (!token || !env.DB) return { authorized: false };
-  const tokenHash = await sha256Hex(token);
+  const tokenHash = await hashSessionToken(token, env.ADMIN_SESSION_SECRET);
   const now = Date.now();
   const row = await env.DB.prepare(
     'SELECT token_hash FROM admin_sessions WHERE token_hash = ? AND revoked = 0 AND expires_at > ?',

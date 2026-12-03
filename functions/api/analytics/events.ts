@@ -30,13 +30,14 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({ request, env }
   }
 
   const ev = parsed.data;
-  const rl = await checkRateLimit(env.DB, `ev:${ev.visitorId}`, 120, 60_000);
-  if (!rl.allowed) {
-    return new Response(JSON.stringify({ error: 'Rate limit exceeded' }), {
-      status: 429,
-      headers: noStoreHeaders({ 'Retry-After': String(rl.retryAfterSec) }),
-    });
-  }
+  try {
+    const rl = await checkRateLimit(env.DB, `ev:${ev.visitorId}`, 120, 60_000);
+    if (!rl.allowed) {
+      return new Response(JSON.stringify({ error: 'Rate limit exceeded' }), {
+        status: 429,
+        headers: noStoreHeaders({ 'Retry-After': String(rl.retryAfterSec) }),
+      });
+    }
 
   const now = Date.now();
   const dateIst = toIstDateString(now);
@@ -174,4 +175,10 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({ request, env }
     status: 202,
     headers: noStoreHeaders(),
   });
+  } catch {
+    return new Response(JSON.stringify({ ok: false, degraded: true }), {
+      status: 202,
+      headers: noStoreHeaders(),
+    });
+  }
 };

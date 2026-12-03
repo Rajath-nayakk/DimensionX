@@ -94,7 +94,7 @@ describe('DimensionX application & storage integration', () => {
     render(<App />);
 
     expect(await screen.findByText(/Measure anything\. Anywhere\./i)).toBeInTheDocument();
-    expect(screen.getAllByText(/Mode C — Universal Reference/i).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/Mode C — Universal Reference/i)).length).toBeGreaterThan(0);
 
     // Navigate to /admin via history & ensure login form blocks unauthenticated view
     window.history.pushState({}, '', '/admin');

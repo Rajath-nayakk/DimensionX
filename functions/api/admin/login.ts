@@ -3,8 +3,8 @@ import {
   buildAdminSessionCookie,
   checkRateLimit,
   generateRandomTokenHex,
+  hashSessionToken,
   noStoreHeaders,
-  sha256Hex,
   validateOrigin,
   verifyPbkdf2Password,
 } from '../../../src/server/security';
@@ -57,9 +57,9 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({ request, env }
     });
   }
 
-  // Rotate / mint fresh cryptographically random session token
+  // Rotate / mint fresh cryptographically random session token keyed with ADMIN_SESSION_SECRET
   const rawToken = generateRandomTokenHex(32);
-  const tokenHash = await sha256Hex(rawToken);
+  const tokenHash = await hashSessionToken(rawToken, env.ADMIN_SESSION_SECRET);
   const now = Date.now();
   const expiresAt = now + SESSION_TTL_SECONDS * 1000;
 

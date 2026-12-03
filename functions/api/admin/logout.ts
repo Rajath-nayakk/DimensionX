@@ -2,8 +2,8 @@ import type { EnvBindings } from '../../../src/server/adminQueries';
 import {
   buildClearAdminCookie,
   getAdminTokenFromRequest,
+  hashSessionToken,
   noStoreHeaders,
-  sha256Hex,
   validateOrigin,
 } from '../../../src/server/security';
 
@@ -17,7 +17,7 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({ request, env }
 
   const token = getAdminTokenFromRequest(request);
   if (token) {
-    const tokenHash = await sha256Hex(token);
+    const tokenHash = await hashSessionToken(token, env.ADMIN_SESSION_SECRET);
     await env.DB.prepare('UPDATE admin_sessions SET revoked = 1 WHERE token_hash = ?')
       .bind(tokenHash)
       .run();

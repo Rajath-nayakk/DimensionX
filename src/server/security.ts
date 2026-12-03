@@ -77,6 +77,10 @@ export async function sha256Hex(value: string): Promise<string> {
   return bytesToHex(new Uint8Array(digest));
 }
 
+export async function hashSessionToken(rawToken: string, sessionSecret?: string): Promise<string> {
+  return sha256Hex(`${sessionSecret ?? ''}:${rawToken}`);
+}
+
 export function generateRandomTokenHex(byteLength = 32): string {
   const bytes = new Uint8Array(byteLength);
   crypto.getRandomValues(bytes);
