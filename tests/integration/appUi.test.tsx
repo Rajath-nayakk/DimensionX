@@ -93,19 +93,30 @@ describe('DimensionX application & storage integration', () => {
     window.history.pushState({}, '', '/');
     render(<App />);
 
+    const user = userEvent.setup();
     expect(await screen.findByText(/Measure anything\. Anywhere\./i)).toBeInTheDocument();
     expect((await screen.findAllByText(/Mode C — Universal Reference/i)).length).toBeGreaterThan(0);
 
-    // Navigate to /admin via history & ensure login form blocks unauthenticated view
-    window.history.pushState({}, '', '/admin');
-    window.dispatchEvent(new PopStateEvent('popstate'));
-
-    const user = userEvent.setup();
-    // Click Tools then check admin route directly
+    // Click Tools link and wait for lazy chunk (includes jspdf) on slower CI runners
     const toolsLink = screen.getByRole('link', { name: /Open Spatial Tools/i });
     await user.click(toolsLink);
-    await waitFor(() => {
-      expect(screen.getByText(/Spatial & Planning Utilities/i)).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText(/Spatial & Planning Utilities/i)).toBeInTheDocument();
+      },
+      { timeout: 8000 },
+    );
+
+    // Navigate to /admin and verify login gate blocks unauthenticated dashboard access
+    window.history.pushState({}, '', '/admin');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    await waitFor(
+      () => {
+        expect(screen.getByRole('heading', { name: /DimensionX Admin Analytics/i })).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
+    expect(screen.getByLabelText(/Administrator Password/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Total Visits/i)).not.toBeInTheDocument();
   });
 });
