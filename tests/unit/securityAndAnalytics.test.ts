@@ -54,8 +54,9 @@ describe('security, IST timezone, and analytics validation', () => {
     const cleared = buildClearAdminCookie(true);
     expect(cleared).toContain('Max-Age=0');
 
-    const parsed = parseCookies('foo=bar; dx_admin_session=deadbeef');
+    const parsed = parseCookies('foo=bar; bad=%E0%A4%A; dx_admin_session=deadbeef');
     expect(parsed.dx_admin_session).toBe('deadbeef');
+    expect(parsed.bad).toBe('%E0%A4%A');
   });
 
   it('converts timestamps into Asia/Kolkata (IST) dates accurately', () => {
@@ -66,6 +67,14 @@ describe('security, IST timezone, and analytics validation', () => {
     const range = resolveIstDateRange('today', null, null, utcMs);
     expect(range.startIst).toBe('2026-12-04');
     expect(range.endIst).toBe('2026-12-04');
+
+    // Invalid custom date strings and impossible calendar dates must fall back safely to 30d
+    const badFormat = resolveIstDateRange('custom', 'not-a-date', '2026-12-04', utcMs);
+    expect(badFormat.endIst).toBe('2026-12-04');
+    expect(badFormat.startIst).not.toBe('not-a-date');
+
+    const impossibleDate = resolveIstDateRange('custom', '2026-02-30', '2026-03-01', utcMs);
+    expect(impossibleDate.startIst).not.toBe('2026-02-30');
   });
 
   it('validates analytics events and rejects sensitive PII fields', () => {

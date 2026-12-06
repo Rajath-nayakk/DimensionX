@@ -91,4 +91,44 @@ describe('smart fit checker and construction estimators', () => {
 
     expect(formatCurrency(1500, 'INR')).toContain('1,500');
   });
+
+  it('rejects non-finite inputs and handles 100% opening coverage in wallpaper estimate', () => {
+    expect(() =>
+      estimateTiles({
+        floorAreaSqMeters: Number.NaN,
+        tileLengthMeters: 0.6,
+        tileWidthMeters: 0.6,
+        wastagePercent: 10,
+        pricePerTile: 100,
+        labourCostPerSqMeter: 200,
+      }),
+    ).toThrow(RangeError);
+
+    expect(() =>
+      estimatePaint({
+        wallLengthMeters: 4,
+        wallHeightMeters: 3,
+        openingAreaSqMeters: Number.POSITIVE_INFINITY,
+        coats: 2,
+        coverageSqMetersPerLitre: 12,
+        pricePerLitre: 500,
+        labourCostPerSqMeter: 100,
+      }),
+    ).toThrow(RangeError);
+
+    const zeroNetWallpaper = estimateWallpaper({
+      wallWidthMeters: 4,
+      wallHeightMeters: 2.5,
+      openingAreaSqMeters: 12,
+      rollWidthMeters: 0.5,
+      rollLengthMeters: 10,
+      patternRepeatMeters: 0,
+      wastagePercent: 10,
+      pricePerRoll: 1200,
+    });
+    expect(zeroNetWallpaper.netWallAreaSqMeters).toBe(0);
+    expect(zeroNetWallpaper.stripsNeeded).toBe(0);
+    expect(zeroNetWallpaper.rollsRequired).toBe(0);
+    expect(zeroNetWallpaper.totalCost).toBe(0);
+  });
 });

@@ -102,6 +102,18 @@ export function computeHomography(src: Point2D[], dst: Point2D[]): number[] {
   if (src.length !== 4 || dst.length !== 4) {
     throw new RangeError('Homography requires exactly 4 source and 4 destination points');
   }
+  for (let i = 0; i < 4; i++) {
+    const s = src[i]!;
+    const d = dst[i]!;
+    if (
+      !Number.isFinite(s.x) ||
+      !Number.isFinite(s.y) ||
+      !Number.isFinite(d.x) ||
+      !Number.isFinite(d.y)
+    ) {
+      throw new RangeError('Homography coordinates must be finite numbers');
+    }
+  }
 
   const A: number[][] = [];
   const b: number[] = [];
@@ -193,6 +205,9 @@ export function rectifyQuadImageData(
   dstWidth: number,
   dstHeight: number,
 ): ImageData {
+  if (!Number.isInteger(dstWidth) || !Number.isInteger(dstHeight) || dstWidth < 2 || dstHeight < 2) {
+    throw new RangeError('Rectified output dimensions must be integers >= 2');
+  }
   const dstCorners: Point2D[] = [
     { x: 0, y: 0 },
     { x: dstWidth - 1, y: 0 },

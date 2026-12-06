@@ -29,6 +29,7 @@ export const CalculatorsView: React.FC<{ onSaved?: (msg: string) => void }> = ({
         case 'rectangle': {
           const area = rectangleArea(a, b);
           return {
+            isValid: true,
             primaryLabel: 'Area',
             primaryText: formatArea(area, unit),
             secondaryText: `Perimeter: ${formatLength(2 * (a + b), unit)}`,
@@ -39,6 +40,7 @@ export const CalculatorsView: React.FC<{ onSaved?: (msg: string) => void }> = ({
         case 'triangle': {
           const area = triangleAreaFromSides(a, b, c);
           return {
+            isValid: true,
             primaryLabel: 'Triangle Area (Heron)',
             primaryText: formatArea(area, unit),
             secondaryText: `Perimeter: ${formatLength(a + b + c, unit)}`,
@@ -50,6 +52,7 @@ export const CalculatorsView: React.FC<{ onSaved?: (msg: string) => void }> = ({
           const area = circleArea(a);
           const circ = circleCircumference(a);
           return {
+            isValid: true,
             primaryLabel: 'Circle Area',
             primaryText: formatArea(area, unit),
             secondaryText: `Circumference: ${formatLength(circ, unit)} · Diameter: ${formatLength(a * 2, unit)}`,
@@ -60,6 +63,7 @@ export const CalculatorsView: React.FC<{ onSaved?: (msg: string) => void }> = ({
         case 'cuboid': {
           const vol = cuboidVolume(a, b, c);
           return {
+            isValid: true,
             primaryLabel: 'Cuboid Volume (Calculated Approximation)',
             primaryText: formatVolume(vol, unit),
             secondaryText: `Surface Area: ${formatArea(2 * (a * b + b * c + a * c), unit)}`,
@@ -70,6 +74,7 @@ export const CalculatorsView: React.FC<{ onSaved?: (msg: string) => void }> = ({
         case 'cylinder': {
           const vol = cylinderVolume(a, b);
           return {
+            isValid: true,
             primaryLabel: 'Cylinder Volume (Calculated Approximation)',
             primaryText: formatVolume(vol, unit),
             secondaryText: `Base Area: ${formatArea(circleArea(a), unit)}`,
@@ -80,6 +85,7 @@ export const CalculatorsView: React.FC<{ onSaved?: (msg: string) => void }> = ({
         case 'sphere': {
           const vol = sphereVolume(a);
           return {
+            isValid: true,
             primaryLabel: 'Sphere Volume (Calculated Approximation)',
             primaryText: formatVolume(vol, unit),
             secondaryText: `Surface Area: ${formatArea(4 * Math.PI * a * a, unit)}`,
@@ -90,6 +96,7 @@ export const CalculatorsView: React.FC<{ onSaved?: (msg: string) => void }> = ({
         case 'cone': {
           const vol = coneVolume(a, b);
           return {
+            isValid: true,
             primaryLabel: 'Cone Volume (Calculated Approximation)',
             primaryText: formatVolume(vol, unit),
             secondaryText: `Base Area: ${formatArea(circleArea(a), unit)}`,
@@ -100,6 +107,7 @@ export const CalculatorsView: React.FC<{ onSaved?: (msg: string) => void }> = ({
       }
     } catch (err) {
       return {
+        isValid: false,
         primaryLabel: 'Validation Error',
         primaryText: err instanceof Error ? err.message : 'Invalid inputs',
         secondaryText: '',
@@ -110,6 +118,7 @@ export const CalculatorsView: React.FC<{ onSaved?: (msg: string) => void }> = ({
   }, [shape, a, b, c, unit]);
 
   const handleSave = async (): Promise<void> => {
+    if (!computed.isValid) return;
     await saveMeasurementRecord({
       name: `${shape.charAt(0).toUpperCase() + shape.slice(1)} Calculation`,
       projectId: 'default-workspace',
@@ -212,8 +221,9 @@ export const CalculatorsView: React.FC<{ onSaved?: (msg: string) => void }> = ({
         </div>
         <button
           type="button"
+          disabled={!computed.isValid}
           onClick={() => void handleSave()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-slate-950"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-slate-950 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <Save className="h-4 w-4" /> Save
         </button>

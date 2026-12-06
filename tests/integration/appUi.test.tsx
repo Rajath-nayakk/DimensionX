@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   clearAllLocalData,
@@ -23,7 +23,7 @@ describe('DimensionX application & storage integration', () => {
 
   it('persists, duplicates, exports, and clears measurements in IndexedDB', async () => {
     const saved = await saveMeasurementRecord({
-      name: 'Desk Width',
+      name: '=Desk Width',
       projectId: 'default-workspace',
       projectName: 'General Measurements',
       tool: 'ar-ruler',
@@ -35,13 +35,13 @@ describe('DimensionX application & storage integration', () => {
 
     expect(saved.id).toBeDefined();
     const copy = await duplicateMeasurementRecord(saved.id!);
-    expect(copy?.name).toBe('Desk Width (Copy)');
+    expect(copy?.name).toBe('=Desk Width (Copy)');
 
     const all = await db.measurements.toArray();
     expect(all).toHaveLength(2);
 
     const csv = exportMeasurementsToCSV(all);
-    expect(csv).toContain('Desk Width');
+    expect(csv).toContain("'=Desk Width");
     expect(csv).toContain('1.4000');
 
     const json = JSON.parse(exportMeasurementsToJSON(all)) as { count: number };
@@ -108,8 +108,10 @@ describe('DimensionX application & storage integration', () => {
     );
 
     // Navigate to /admin and verify login gate blocks unauthenticated dashboard access
-    window.history.pushState({}, '', '/admin');
-    window.dispatchEvent(new PopStateEvent('popstate'));
+    act(() => {
+      window.history.pushState({}, '', '/admin');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
     await waitFor(
       () => {
         expect(screen.getByRole('heading', { name: /DimensionX Admin Analytics/i })).toBeInTheDocument();
