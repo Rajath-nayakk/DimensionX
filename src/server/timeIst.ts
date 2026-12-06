@@ -22,7 +22,11 @@ function parseIstDateStartMs(dateStr: string): number {
   const y = Number(match[1]);
   const m = Number(match[2]) - 1;
   const d = Number(match[3]);
-  return Date.UTC(y, m, d, 0, 0, 0, 0) - IST_OFFSET_MS;
+  const utc = new Date(Date.UTC(y, m, d, 0, 0, 0, 0));
+  if (utc.getUTCFullYear() !== y || utc.getUTCMonth() !== m || utc.getUTCDate() !== d) {
+    throw new RangeError('Invalid IST calendar date');
+  }
+  return utc.getTime() - IST_OFFSET_MS;
 }
 
 export interface IstDateRange {
@@ -88,15 +92,19 @@ export function resolveIstDateRange(
     }
     case 'custom': {
       if (customStart && customEnd) {
-        const sMs = parseIstDateStartMs(customStart);
-        const eMs = parseIstDateStartMs(customEnd) + DAY_MS - 1;
-        if (sMs <= eMs) {
-          return {
-            startIst: customStart,
-            endIst: customEnd,
-            startMs: sMs,
-            endMs: eMs,
-          };
+        try {
+          const sMs = parseIstDateStartMs(customStart);
+          const eMs = parseIstDateStartMs(customEnd) + DAY_MS - 1;
+          if (sMs <= eMs) {
+            return {
+              startIst: customStart,
+              endIst: customEnd,
+              startMs: sMs,
+              endMs: eMs,
+            };
+          }
+        } catch {
+          // Fall back to 30d when custom dates are malformed or out of calendar range
         }
       }
       // Fall back to 30d if invalid custom range

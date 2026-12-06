@@ -35,12 +35,20 @@ export interface TileEstimateResult {
   totalCost: number;
 }
 
+function isPositiveFinite(val: number): boolean {
+  return Number.isFinite(val) && val > 0;
+}
+
+function isNonNegativeFinite(val: number): boolean {
+  return Number.isFinite(val) && val >= 0;
+}
+
 export function estimateTiles(input: TileEstimateInput): TileEstimateResult {
   if (
-    input.floorAreaSqMeters <= 0 ||
-    input.tileLengthMeters <= 0 ||
-    input.tileWidthMeters <= 0 ||
-    input.wastagePercent < 0
+    !isPositiveFinite(input.floorAreaSqMeters) ||
+    !isPositiveFinite(input.tileLengthMeters) ||
+    !isPositiveFinite(input.tileWidthMeters) ||
+    !isNonNegativeFinite(input.wastagePercent)
   ) {
     throw new RangeError('Tile dimensions and floor area must be positive; wastage must be >= 0');
   }
@@ -82,11 +90,11 @@ export interface PaintEstimateResult {
 
 export function estimatePaint(input: PaintEstimateInput): PaintEstimateResult {
   if (
-    input.wallLengthMeters <= 0 ||
-    input.wallHeightMeters <= 0 ||
-    input.coats <= 0 ||
-    input.coverageSqMetersPerLitre <= 0 ||
-    input.openingAreaSqMeters < 0
+    !isPositiveFinite(input.wallLengthMeters) ||
+    !isPositiveFinite(input.wallHeightMeters) ||
+    !isPositiveFinite(input.coats) ||
+    !isPositiveFinite(input.coverageSqMetersPerLitre) ||
+    !isNonNegativeFinite(input.openingAreaSqMeters)
   ) {
     throw new RangeError('Wall dimensions, coats, and coverage must be positive');
   }
@@ -123,7 +131,11 @@ export interface FlooringEstimateResult {
 }
 
 export function estimateFlooring(input: FlooringEstimateInput): FlooringEstimateResult {
-  if (input.areaSqMeters <= 0 || input.packCoverageSqMeters <= 0 || input.wastagePercent < 0) {
+  if (
+    !isPositiveFinite(input.areaSqMeters) ||
+    !isPositiveFinite(input.packCoverageSqMeters) ||
+    !isNonNegativeFinite(input.wastagePercent)
+  ) {
     throw new RangeError('Flooring area and pack coverage must be positive');
   }
   const effectiveAreaSqMeters = input.areaSqMeters * (1 + input.wastagePercent / 100);
@@ -160,13 +172,13 @@ export interface WallpaperEstimateResult {
 
 export function estimateWallpaper(input: WallpaperEstimateInput): WallpaperEstimateResult {
   if (
-    input.wallWidthMeters <= 0 ||
-    input.wallHeightMeters <= 0 ||
-    input.rollWidthMeters <= 0 ||
-    input.rollLengthMeters <= 0 ||
-    input.patternRepeatMeters < 0 ||
-    input.wastagePercent < 0 ||
-    input.openingAreaSqMeters < 0
+    !isPositiveFinite(input.wallWidthMeters) ||
+    !isPositiveFinite(input.wallHeightMeters) ||
+    !isPositiveFinite(input.rollWidthMeters) ||
+    !isPositiveFinite(input.rollLengthMeters) ||
+    !isNonNegativeFinite(input.patternRepeatMeters) ||
+    !isNonNegativeFinite(input.wastagePercent) ||
+    !isNonNegativeFinite(input.openingAreaSqMeters)
   ) {
     throw new RangeError('Wallpaper wall and roll dimensions must be positive');
   }
@@ -178,10 +190,12 @@ export function estimateWallpaper(input: WallpaperEstimateInput): WallpaperEstim
     throw new RangeError('Roll length is shorter than wall height plus pattern repeat');
   }
   const effectiveWallWidth = input.wallWidthMeters * (netWallAreaSqMeters / Math.max(1e-9, grossArea));
-  const stripsNeeded = Math.ceil(
-    (effectiveWallWidth / input.rollWidthMeters) * (1 + input.wastagePercent / 100) - 1e-9,
-  );
-  const rollsRequired = Math.max(1, Math.ceil(stripsNeeded / usableStripsPerRoll - 1e-9));
+  const stripsNeeded =
+    netWallAreaSqMeters <= 0
+      ? 0
+      : Math.ceil((effectiveWallWidth / input.rollWidthMeters) * (1 + input.wastagePercent / 100) - 1e-9);
+  const rollsRequired =
+    stripsNeeded === 0 ? 0 : Math.max(1, Math.ceil(stripsNeeded / usableStripsPerRoll - 1e-9));
   return {
     netWallAreaSqMeters,
     stripsNeeded,
