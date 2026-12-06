@@ -154,11 +154,26 @@ export class PoseStabilityTracker {
   }
 
   recordPose(pos: Point3D, timestampMs: number): { speedMps: number; stabilityScore: number } {
+    if (
+      !Number.isFinite(timestampMs) ||
+      !Number.isFinite(pos.x) ||
+      !Number.isFinite(pos.y) ||
+      !Number.isFinite(pos.z)
+    ) {
+      const avgSpeed =
+        this.velocityHistory.length > 0
+          ? this.velocityHistory.reduce((s, v) => s + v, 0) / this.velocityHistory.length
+          : 0;
+      const stabilityScore = Math.max(0, Math.min(1, 1 - Math.max(0, avgSpeed - 0.12) / 0.75));
+      return { speedMps: avgSpeed, stabilityScore };
+    }
     if (this.lastPos && this.lastTimeMs !== null) {
       const dt = Math.max(0.001, (timestampMs - this.lastTimeMs) / 1000);
       const speed = euclideanDistance3D(this.lastPos, pos) / dt;
-      this.velocityHistory.push(speed);
-      if (this.velocityHistory.length > 10) this.velocityHistory.shift();
+      if (Number.isFinite(speed)) {
+        this.velocityHistory.push(speed);
+        if (this.velocityHistory.length > 10) this.velocityHistory.shift();
+      }
     }
     this.lastPos = { ...pos };
     this.lastTimeMs = timestampMs;

@@ -1,5 +1,9 @@
 # DimensionX — Reality. Measured.
 
+[![CI](https://github.com/Rajath-nayakk/DimensionX/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/Rajath-nayakk/DimensionX/actions/workflows/ci-cd.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-cyan.svg)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live%20Beta-dimensionx--2uu.pages.dev-0ea5e9)](https://dimensionx-2uu.pages.dev)
+
 An open-source, privacy-first, browser-based augmented reality measurement and spatial intelligence platform powered by WebXR and local computer vision.
 
 - **Live Website (Public Beta)**: https://dimensionx-2uu.pages.dev
@@ -103,6 +107,7 @@ npm run cf:dev
 - [Privacy & Transparency](docs/PRIVACY.md)
 - [Automated Test Results](docs/TEST_RESULTS.md)
 - [Known Limitations](docs/KNOWN_LIMITATIONS.md)
+- [Contributing Guide](CONTRIBUTING.md)
 - [Security Policy](SECURITY.md)
 
 ---

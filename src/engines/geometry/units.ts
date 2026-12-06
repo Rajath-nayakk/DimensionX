@@ -62,7 +62,8 @@ export function formatLength(meters: number, unit: LengthUnit, precision?: numbe
     } else {
       inches = roundedInches;
     }
-    return `${sign}${feet}' ${inches.toFixed(dec)}"`;
+    const effectiveSign = feet === 0 && inches === 0 ? '' : sign;
+    return `${effectiveSign}${feet}' ${inches.toFixed(dec)}"`;
   }
 
   const converted = metersToUnit(meters, unit);
